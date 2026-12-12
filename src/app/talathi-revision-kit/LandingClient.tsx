@@ -1,11 +1,71 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  Download, CheckCircle2, Star, ChevronDown,
-  Clock, Smartphone, Printer, ArrowRight, ShieldCheck, Zap,
+  CheckCircle2, Star, ChevronDown,
+  ArrowRight, ShieldCheck, ChevronLeft, ChevronRight,
 } from 'lucide-react';
+
+const BUY_URL = 'https://superprofile.bio/vp/6b028f75510bdd0007f88318';
+
+const TALATHI_SAMPLE_PAGES = [
+  { src: '/images/samples/talathi-sample-01.jpg', label: 'राज्यशास्त्र — उत्तरसूची व स्पष्टीकरण' },
+  { src: '/images/samples/talathi-sample-02.jpg', label: 'राज्यशास्त्र — MCQ सराव प्रश्न' },
+  { src: '/images/samples/talathi-sample-03.jpg', label: 'अंकगणित — टक्केवारी, सरासरी, नफा-तोटा Tricks' },
+  { src: '/images/samples/talathi-sample-04.jpg', label: 'इतिहास — १८५७ चा उठाव व सामाजिक सुधारणा' },
+  { src: '/images/samples/talathi-sample-05.jpg', label: 'इतिहास — विषय अनुक्रमणिका' },
+];
+
+function SampleCarousel() {
+  const [current, setCurrent] = useState(0);
+  const touchStartX = useRef(0);
+
+  const prev = () => setCurrent((c) => (c - 1 + TALATHI_SAMPLE_PAGES.length) % TALATHI_SAMPLE_PAGES.length);
+  const next = () => setCurrent((c) => (c + 1) % TALATHI_SAMPLE_PAGES.length);
+
+  return (
+    <div className="select-none">
+      <div
+        className="relative bg-gray-100 rounded-2xl overflow-hidden shadow-lg border border-gray-200 max-w-sm mx-auto"
+        onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
+        onTouchEnd={(e) => {
+          const diff = touchStartX.current - e.changedTouches[0].clientX;
+          if (diff > 40) next();
+          else if (diff < -40) prev();
+        }}
+      >
+        <Image
+          src={TALATHI_SAMPLE_PAGES[current].src}
+          alt={`पान ${current + 1}`}
+          width={1200}
+          height={1697}
+          className="w-full h-auto"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent" />
+        <p className="absolute bottom-3 left-0 right-0 text-center text-white text-xs font-semibold">
+          पान {current + 1} / {TALATHI_SAMPLE_PAGES.length}
+        </p>
+        <button onClick={prev} className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white rounded-full p-1.5 shadow-md transition" aria-label="Previous">
+          <ChevronLeft size={18} className="text-gray-700" />
+        </button>
+        <button onClick={next} className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white rounded-full p-1.5 shadow-md transition" aria-label="Next">
+          <ChevronRight size={18} className="text-gray-700" />
+        </button>
+      </div>
+      <p className="text-center text-sm text-gray-500 mt-3 font-medium">
+        {TALATHI_SAMPLE_PAGES[current].label}
+      </p>
+      <div className="flex justify-center gap-1.5 mt-3">
+        {TALATHI_SAMPLE_PAGES.map((_, i) => (
+          <button key={i} onClick={() => setCurrent(i)}
+            className={`rounded-full transition-all ${i === current ? 'w-5 h-2 bg-blue-700' : 'w-2 h-2 bg-gray-300'}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // ── Data ───────────────────────────────────────────────────────────────
 
@@ -36,12 +96,6 @@ const PAIN_POINTS = [
   'मराठीत चांगले study material मिळत नाही?',
 ];
 
-const TESTIMONIALS = [
-  { name: 'सचिन जाधव', city: 'पुणे',       text: 'खूप छान material आहे. ४९०० प्रश्न सोडवल्यावर confidence खूप वाढला. ₹१४९ मध्ये इतकं मिळेल असं वाटलं नव्हतं!', stars: 5 },
-  { name: 'प्रिया शिंदे', city: 'नाशिक',    text: 'सर्व ८ विषयांचे notes एकत्र मिळाले. Mobile वर PDF वाचता येते, त्यामुळे कुठेही अभ्यास करता येतो. Best purchase!', stars: 5 },
-  { name: 'रोहित पाटील', city: 'सोलापूर',   text: 'चालू घडामोडी नोव्हेंबर पर्यंत updated आहेत. Revision साठी हे kit खूप उपयुक्त आहे. मी माझ्या मित्रांनाही suggest केले.', stars: 5 },
-  { name: 'अनिता कदम',  city: 'औरंगाबाद',  text: 'तलाठी-खास महसूल प्रशासन आणि ७/१२ उतारा चे notes इतर कुठे मिळत नव्हते. इथे सापडले. खूप आभारी आहे!', stars: 5 },
-];
 
 const FAQS = [
   { q: 'खरेदी केल्यावर PDF कसे मिळेल?', a: 'पेमेंट यशस्वी झाल्यावर तुम्हाला तात्काळ download link मिळेल. सर्व ८ PDF एका ZIP file मध्ये download करता येतात.' },
@@ -84,7 +138,7 @@ function BuyButton({ size = 'lg' }: { size?: 'lg' | 'xl' }) {
     : 'w-full inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg shadow-orange-500/30 hover:scale-105 transition-all';
   return (
     
-    <a href="https://superprofile.bio/vp/6b028f75510bdd0007f88318" target="_blank" rel="noopener noreferrer" className={cls}>
+    <a href={BUY_URL} target="_blank" rel="noopener noreferrer" className={cls}>
       <ShieldCheck size={size === 'xl' ? 24 : 20} />
       आताच खरेदी करा – फक्त ₹१४९
       <ArrowRight size={size === 'xl' ? 22 : 18} />
@@ -105,7 +159,7 @@ export default function TalathiLandingClient() {
             ज्ञान सेतू
           </Link>
           <a
-            href="https://superprofile.bio/vp/6b028f75510bdd0007f88318"
+            href={BUY_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold px-5 py-2 rounded-lg transition-colors"
@@ -169,31 +223,6 @@ export default function TalathiLandingClient() {
             className="w-full h-auto"
             priority
           />
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
-          3. PRODUCT IMAGE / MOCKUP
-      ════════════════════════════════════════════════════════════════ */}
-      <section className="bg-gray-50 py-14 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-2xl font-bold text-gray-700 mb-8">आत काय आहे ते बघा</h2>
-
-          {/* Product Cover Image */}
-          <div className="relative max-w-3xl mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-            <Image
-              src="/images/talathi-cover.png"
-              alt="Talathi Revision Kit – संपूर्ण अभ्यास संच"
-              width={1200}
-              height={675}
-              className="w-full h-auto"
-              priority
-            />
-          </div>
-
-          <div className="mt-8">
-            <BuyButton />
-          </div>
         </div>
       </section>
 
@@ -320,33 +349,35 @@ export default function TalathiLandingClient() {
       {/* ════════════════════════════════════════════════════════════════
           8. SAMPLE (Preview)
       ════════════════════════════════════════════════════════════════ */}
-      <section className="bg-white py-14 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-2">
-            👀 आधी बघा, मग ठरवा
-          </h2>
-          <p className="text-gray-500 mb-8">Kit मधील काही sample content</p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-            {[
-              { subject: 'इतिहास', preview: '• मराठा साम्राज्याची स्थापना\n• पानिपतच्या लढाया\n• १८५७ चा उठाव\n• गांधीजींचे आंदोलन\n• महत्त्वाच्या तारखा...', color: 'from-orange-50 to-orange-100', border: 'border-orange-200' },
-              { subject: 'अंकगणित', preview: '• टक्केवारी सोडवण्याचे tricks\n• साधेव्याज vs चक्रव्याज\n• वेग-वेळ-अंतर फॉर्म्युले\n• नफा-तोटा\n• सरासरी...', color: 'from-green-50 to-green-100', border: 'border-green-200' },
-              { subject: 'राज्यशास्त्र', preview: '• मूलभूत अधिकार\n• मार्गदर्शक तत्त्वे\n• संसदेची रचना\n• राज्यपालांचे अधिकार\n• घटना दुरुस्ती...', color: 'from-blue-50 to-blue-100', border: 'border-blue-200' },
-            ].map((s) => (
-              <div key={s.subject} className={`bg-gradient-to-br ${s.color} border ${s.border} rounded-2xl p-5 text-left`}>
-                <h4 className="font-bold text-gray-800 mb-3">📄 {s.subject} — Sample</h4>
-                <pre className="text-xs text-gray-600 whitespace-pre-wrap leading-relaxed font-marathi">
-                  {s.preview}
-                </pre>
-                <p className="text-xs text-gray-400 mt-3 italic">...आणि बरेच काही</p>
-              </div>
-            ))}
+      <section className="bg-[#F7F6F3] py-16 px-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-1">
+              पुस्तकाची नमुना पाने
+            </h2>
+            <p className="text-gray-500 text-sm">
+              {TALATHI_SAMPLE_PAGES.length} पाने मोफत बघा — पान बदलण्यासाठी स्वाइप करा
+            </p>
           </div>
 
-          <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-5 inline-block">
-            <p className="text-yellow-800 font-semibold">
-              🔒 पूर्ण content खरेदी केल्यावर मिळेल — फक्त ₹१४९ मध्ये!
+          <SampleCarousel />
+
+          <div className="mt-8 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
+            <p className="text-gray-800 font-bold text-lg mb-1">
+              🔒 उरलेली 795+ पाने वाचण्यासाठी विकत घ्या
             </p>
+            <p className="text-gray-500 text-sm mb-4">
+              ८ PDF + ४,९०० सराव प्रश्न + उत्तरे — सर्व एकाच Kit मध्ये
+            </p>
+            <a
+              href={BUY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 py-3.5 rounded-xl shadow-md hover:scale-105 transition-all text-base"
+            >
+              ₹१४९ · आताच Download करा <ArrowRight size={18} />
+            </a>
+            <p className="text-xs text-gray-400 mt-3">✅ Secure Payment &nbsp;|&nbsp; ✅ तात्काळ Download &nbsp;|&nbsp; ✅ Lifetime Access</p>
           </div>
         </div>
       </section>
@@ -389,13 +420,14 @@ export default function TalathiLandingClient() {
             </ul>
 
             <a
-              href="https://superprofile.bio/vp/6b028f75510bdd0007f88318"
+              href={BUY_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="block w-full bg-orange-500 hover:bg-orange-600 text-white font-bold text-xl py-5 rounded-2xl text-center shadow-lg shadow-orange-500/30 hover:scale-105 transition-all"
             >
               🛒 आताच खरेदी करा — ₹१४९
             </a>
+
 
             <div className="mt-4 flex items-center justify-center gap-2 text-xs text-gray-400">
               <ShieldCheck size={14} /> Razorpay Secure Payment &nbsp;|&nbsp; UPI · Card · NetBanking
@@ -428,47 +460,30 @@ export default function TalathiLandingClient() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════
-          10. TESTIMONIALS / PROOF
+          10. REVIEWS PLACEHOLDER
       ════════════════════════════════════════════════════════════════ */}
       <section className="bg-gray-50 py-14 px-4">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-2">
-              ⭐ विद्यार्थी काय म्हणतात?
-            </h2>
-            <p className="text-gray-500">हजारो विद्यार्थ्यांनी हे kit वापरले</p>
-            <div className="flex items-center justify-center gap-2 mt-3">
+        <div className="max-w-2xl mx-auto text-center">
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-2">
+            ⭐ विद्यार्थ्यांचे अनुभव
+          </h2>
+          <p className="text-gray-500 mb-8">Kit नुकतीच launch झाली आहे — reviews लवकरच येत आहेत!</p>
+          <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
+            <div className="flex justify-center gap-1 mb-4">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} size={20} fill="#f59e0b" className="text-amber-400" />
+                <Star key={i} size={32} fill="#f59e0b" className="text-amber-400" />
               ))}
-              <span className="font-bold text-gray-800 ml-1">4.9/5</span>
-              <span className="text-gray-400 text-sm">(450+ reviews)</span>
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {TESTIMONIALS.map((t, i) => (
-              <div key={i} className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                <div className="flex items-center gap-1 mb-3">
-                  {[...Array(t.stars)].map((_, j) => (
-                    <Star key={j} size={16} fill="#f59e0b" className="text-amber-400" />
-                  ))}
-                  <span className="ml-auto text-xs bg-green-100 text-green-700 font-semibold px-2 py-0.5 rounded-full">
-                    Verified Buyer
-                  </span>
-                </div>
-                <p className="text-gray-700 text-sm leading-relaxed mb-4">"{t.text}"</p>
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-bold text-sm">
-                    {t.name[0]}
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-800 text-sm">{t.name}</p>
-                    <p className="text-xs text-gray-400">{t.city}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
+            <p className="text-4xl font-bold text-gray-800 mb-1">५ / ५</p>
+            <p className="text-gray-400 text-sm mb-6">तुम्ही पहिले reviewer व्हा!</p>
+            <a
+              href={BUY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-7 py-3 rounded-xl shadow-md hover:scale-105 transition-all"
+            >
+              Kit विकत घ्या आणि review द्या <ArrowRight size={16} />
+            </a>
           </div>
         </div>
       </section>
@@ -502,7 +517,7 @@ export default function TalathiLandingClient() {
           </p>
 
           <a
-            href="https://superprofile.bio/vp/6b028f75510bdd0007f88318"
+            href={BUY_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-3 bg-white text-orange-600 font-bold text-xl px-12 py-5 rounded-2xl shadow-xl hover:scale-105 transition-all"
